@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered image classification using Claude's vision capabilities">
+    <title>Image Classifier - Powered by Claude AI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="title">Image Classifier</h1>
+            <p class="subtitle">Powered by Claude AI Vision</p>
+            <p class="description">Upload an image to receive detailed AI-powered classification with transparent cost tracking</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="upload-section" class="section">
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <!-- Upload Icon SVG -->
+                    <svg class="upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3 class="drop-zone-title">Drag & Drop Image Here</h3>
+                    <p class="drop-zone-or">or</p>
+                    <button id="browse-btn" class="btn-primary">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/jpeg,image/jpg,image/png,image/gif" hidden>
+                    <p class="hint">Supported formats: JPEG, PNG, GIF (Max 5MB)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Section -->
+        <section id="preview-section" class="section hidden">
+            <h2 class="section-title">Image Preview</h2>
+            <div class="preview-container">
+                <div class="preview-image-wrapper">
+                    <img id="preview-image" src="" alt="Preview" class="preview-image">
+                </div>
+                <div class="metadata">
+                    <h3 class="metadata-title">Image Details</h3>
+                    <div class="metadata-grid">
+                        <div class="metadata-item">
+                            <span class="metadata-label">Filename:</span>
+                            <span id="filename" class="metadata-value"></span>
+                        </div>
+                        <div class="metadata-item">
+                            <span class="metadata-label">Size:</span>
+                            <span id="filesize" class="metadata-value"></span>
+                        </div>
+                        <div class="metadata-item">
+                            <span class="metadata-label">Dimensions:</span>
+                            <span id="dimensions" class="metadata-value"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button id="classify-btn" class="btn-primary btn-large">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Classify Image
+                </button>
+                <button id="cancel-btn" class="btn-secondary">Cancel</button>
+            </div>
+        </section>
+
+        <!-- Loading Section -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p class="loading-text">Analyzing image with Claude AI...</p>
+            <p class="loading-subtext">This may take a few seconds</p>
+        </div>
+
+        <!-- Results Section -->
+        <section id="results-section" class="section hidden">
+            <h2 class="section-title">Classification Results</h2>
+
+            <!-- Cost Display (Prominent) -->
+            <div class="cost-banner">
+                <div class="cost-header">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <h3>API Cost</h3>
+                </div>
+                <p class="cost-amount" id="cost-display">$0.0000</p>
+                <p class="cost-details">
+                    <span id="token-details">0 input + 0 output tokens</span>
+                </p>
+                <p class="cost-model">
+                    <span id="model-used">Model: Claude 3.5 Haiku</span>
+                </p>
+            </div>
+
+            <!-- Classification Details -->
+            <div class="results-container">
+                <div class="result-card primary-card">
+                    <div class="result-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                        <h4>Primary Object</h4>
+                    </div>
+                    <p id="primary-object" class="result-primary"></p>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <h4>Details</h4>
+                    </div>
+                    <p id="details" class="result-content"></p>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <h4>Scene Context</h4>
+                    </div>
+                    <p id="scene-context" class="result-content"></p>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card small-card">
+                        <div class="result-header">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <h4>Confidence Level</h4>
+                        </div>
+                        <p id="confidence" class="result-badge"></p>
+                    </div>
+
+                    <div class="result-card small-card">
+                        <div class="result-header">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <h4>Object Count</h4>
+                        </div>
+                        <p id="object-count" class="result-number"></p>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <h4>Attributes</h4>
+                    </div>
+                    <ul id="attributes-list" class="attributes-list"></ul>
+                </div>
+            </div>
+
+            <button id="classify-another" class="btn-secondary btn-large">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                Classify Another Image
+            </button>
+        </section>
+
+        <!-- Error Section -->
+        <div id="error-section" class="error-container hidden">
+            <div class="error-content">
+                <svg class="error-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <h3 class="error-title">Error</h3>
+                <p id="error-message" class="error-message"></p>
+                <button id="dismiss-error" class="btn-secondary">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Image Classifier | Powered by Claude AI</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
